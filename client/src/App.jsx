@@ -14,6 +14,9 @@ import RoomDetails from './pages/RoomDetails'
 import Footer from './components/Footer'
 import MyBookings from './pages/MyBookings'
 import Loader from './components/Loader'
+import Experience from './pages/Experience'
+import ExperienceDetails from './pages/ExperienceDetails'
+import About from './pages/About'
 
 const App = () => {
 
@@ -33,6 +36,9 @@ const App = () => {
         <Route path='/rooms' element={<AllRooms />} />
         <Route path='/rooms/:id' element={<RoomDetails />} />
         <Route path='my-bookings' element={<MyBookings />} />
+        <Route path='/experience' element={<Experience />} />
+        <Route path='/experience/:slug' element={<ExperienceDetails />} />
+        <Route path='/about' element={<About />} />
         < Route path="/loader/:nextUrl" element={<Loader />} />
         <Route path="/owner" element={<Layout />}>
           <Route index element={<Dashboard />} />

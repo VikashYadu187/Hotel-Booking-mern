@@ -37,3 +37,11 @@ export const protect = async (req, res, next) => {
 
   next();
 };
+
+// Middleware to allow administrators only, use after protect
+export const requireAdmin = (req, res, next) => {
+  if (!req.user?.isAdmin) {
+    return res.status(403).json({ success: false, message: "Administrator access required" });
+  }
+  next();
+};

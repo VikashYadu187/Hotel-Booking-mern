@@ -5,7 +5,9 @@
   "main": "server.js",
   "scripts": {
     "server": "nodemon server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "seed:experiences": "node scripts/seedExperiences.js",
+    "set-admin": "node scripts/setAdmin.js"
   },
   "keywords": [],
   "author": "",
