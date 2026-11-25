@@ -11,11 +11,23 @@ import clerkWebhooks from "./controllers/clerkWebhooks.js";
 import connectCloudinary from "./configs/cloudinary.js";
 import { stripeWebhooks } from "./controllers/stripeWebhooks.js";
 
-connectDB();
+// Start connecting early; requests below wait for it and retry if it failed
+connectDB().catch((error) => console.error("Database connection failed:", error.message));
 connectCloudinary();
 
 const app = express();
 app.use(cors()); // Enable Cross-Origin Resource Sharing
+
+// Make sure the database is connected before handling any API request
+app.use("/api", async (req, res, next) => {
+  try {
+    await connectDB();
+  } catch (error) {
+    console.error("Database connection failed:", error.message);
+    return res.status(503).json({ success: false, message: "Database unavailable, please try again" });
+  }
+  next();
+});
 
 // API to listen to Stripe Webhooks
 app.post("/api/stripe",express.raw({ type: "application/json" }),stripeWebhooks);
@@ -35,3 +47,5 @@ app.use("/api/bookings", bookingRouter);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+export default app;

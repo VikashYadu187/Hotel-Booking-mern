@@ -1,4 +1,4 @@
-import { Webhook } from "svix";
+import { Webhook, WebhookVerificationError } from "svix";
 import User from "../models/User.js";
 
 // API Controller Function to Manage Clerk User with database
@@ -21,22 +21,23 @@ const clerkWebhooks = async (req, res) => {
     // Getting Data from request body
     const { data, type } = req.body;
 
-    const userData = {
-      _id: data.id,
+    const getUserData = () => ({
       email: data.email_addresses[0].email_address,
-      username: data.first_name + " " + data.last_name,
+      username: [data.first_name, data.last_name].filter(Boolean).join(" ") || data.username || data.email_addresses[0].email_address,
       image: data.image_url,
-    };
+    });
 
     // Switch Cases for differernt Events
     switch (type) {
       case "user.created": {
-        await User.create(userData);
+        // Insert only, so a late or repeated delivery can't overwrite newer data
+        await User.findByIdAndUpdate(data.id, { $setOnInsert: getUserData() }, { upsert: true, setDefaultsOnInsert: true });
         break;
       }
 
       case "user.updated": {
-        await User.findByIdAndUpdate(data.id, userData);
+        // No upsert: a late delivery must not bring back a deleted user
+        await User.findByIdAndUpdate(data.id, getUserData());
         break;
       }
 
@@ -52,7 +53,8 @@ const clerkWebhooks = async (req, res) => {
     res.json({ success: true, message: "Webhook Recieved" });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: error.message });
+    // A non-2xx status makes Clerk retry the delivery
+    res.status(error instanceof WebhookVerificationError ? 400 : 500).json({ success: false, message: error.message });
   }
 };
 
