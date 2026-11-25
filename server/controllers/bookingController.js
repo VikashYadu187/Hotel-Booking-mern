@@ -7,26 +7,32 @@ import stripe from "stripe";
 // Function to Check Availablity of Room
 const checkAvailability = async ({ checkInDate, checkOutDate, room }) => {
 
-  try {
-    const bookings = await Booking.find({
-      room,
-      checkInDate: { $lte: checkOutDate },
-      checkOutDate: { $gte: checkInDate },
-    });
+  // Check-out day is free for the next guest, so bookings that only touch at
+  // that day do not overlap
+  const bookings = await Booking.find({
+    room,
+    status: { $ne: "cancelled" },
+    checkInDate: { $lt: checkOutDate },
+    checkOutDate: { $gt: checkInDate },
+  });
 
-    const isAvailable = bookings.length === 0;
-    return isAvailable;
-
-  } catch (error) {
-    console.error(error.message);
-  }
+  return bookings.length === 0;
 };
+
+// Check-out must be a valid date after check-in
+const isValidDateRange = (checkInDate, checkOutDate) =>
+  new Date(checkInDate) < new Date(checkOutDate);
 
 // API to check availability of room
 // POST /api/bookings/check-availability
 export const checkAvailabilityAPI = async (req, res) => {
   try {
     const { room, checkInDate, checkOutDate } = req.body;
+
+    if (!isValidDateRange(checkInDate, checkOutDate)) {
+      return res.json({ success: false, message: "Check-Out Date must be after Check-In Date" });
+    }
+
     const isAvailable = await checkAvailability({ checkInDate, checkOutDate, room });
     res.json({ success: true, isAvailable });
   } catch (error) {
@@ -42,6 +48,10 @@ export const createBooking = async (req, res) => {
     const { room, checkInDate, checkOutDate, guests } = req.body;
 
     const user = req.user._id;
+
+    if (!isValidDateRange(checkInDate, checkOutDate)) {
+      return res.json({ success: false, message: "Check-Out Date must be after Check-In Date" });
+    }
 
     // Before Booking Check Availability
     const isAvailable = await checkAvailability({
@@ -96,7 +106,12 @@ export const createBooking = async (req, res) => {
       `,
     };
 
-    await transporter.sendMail(mailOptions);
+    // The booking is already saved, so an email problem must not report it as failed
+    try {
+      await transporter.sendMail(mailOptions);
+    } catch (error) {
+      console.error("Booking confirmation email failed:", error.message);
+    }
 
     res.json({ success: true, message: "Booking created successfully" });
 
