@@ -10,13 +10,16 @@ const BookIcon = () => (
     </svg>
 );
 
+// Pages with a full-width hero, where the navbar starts transparent
+const heroPaths = ['/', '/experience', '/about'];
+
 const Navbar = () => {
 
     const navLinks = [
         { name: 'Home', path: '/' },
         { name: 'Hotels', path: '/rooms' },
-        { name: 'Experience', path: '/' },
-        { name: 'About', path: '/' },
+        { name: 'Experience', path: '/experience' },
+        { name: 'About', path: '/about' },
     ];
 
     const [isScrolled, setIsScrolled] = useState(false);
@@ -27,14 +30,12 @@ const Navbar = () => {
     const { user, setShowHotelReg, isOwner, navigate } = useAppContext()
 
     useEffect(() => {
-        if (location.pathname !== "/") {
+        if (!heroPaths.includes(location.pathname)) {
             setIsScrolled(true);
             return;
         } else {
             setIsScrolled(false);
         }
-
-        setIsScrolled(prev => location.pathname !== "/" ? true : prev);
 
         const handleScroll = () => {
             setIsScrolled(window.scrollY > 10);
