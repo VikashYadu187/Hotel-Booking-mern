@@ -1,4 +1,4 @@
-import { useAuth, useUser } from "@clerk/clerk-react";
+import { useAuth, useUser } from "@clerk/react";
 import { createContext, useContext, useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from 'react-hot-toast'

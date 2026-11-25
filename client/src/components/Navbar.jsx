@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { assets } from "../assets/assets";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { useClerk, UserButton } from "@clerk/clerk-react";
+import { useClerk, UserButton } from "@clerk/react";
 import { useAppContext } from "../context/AppContext";
 
 const BookIcon = () => (
